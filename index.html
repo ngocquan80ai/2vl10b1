@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Học liệu tương tác Vật lí 10 - Bài 1: Làm quen với Vật lí</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] },
+      startup: {
+        typeset: false,
+        ready: () => {
+          MathJax.startup.defaultReady();
+          window.dispatchEvent(new Event('mathjax-ready'));
+        }
+      }
+    };
+  </script>
+  <script async id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    [v-cloak]{display:none}
+    .fade{animation:fade .25s ease-in-out}
+    @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans">
+  <div id="app" v-cloak class="min-h-screen max-w-7xl mx-auto p-4 md:p-6">
+    <header class="bg-gradient-to-r from-blue-700 to-indigo-800 text-white rounded-2xl p-6 shadow-md mb-6">
+      <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">BÀI 1: LÀM QUEN VỚI VẬT LÍ</h1>
+      <p class="text-blue-100 mt-2 text-sm md:text-base">Mục tiêu: Phân tích được một số ảnh hưởng của vật lí đối với cuộc sống, đối với sự phát triển của khoa học, công nghệ và kĩ thuật.</p>
+    </header>
+
+    <nav class="flex flex-wrap gap-2 mb-6 border-b border-slate-200 pb-2">
+      <button type="button" @click="changeTab('tab1')" :class="tabClass('tab1')">🎯 1. Khởi động</button>
+      <button type="button" @click="changeTab('tab2')" :class="tabClass('tab2')">📖 2. Lý thuyết cốt lõi</button>
+      <button type="button" @click="changeTab('tab3')" :class="tabClass('tab3')">📊 3. Mô phỏng thực tế</button>
+      <button type="button" @click="changeTab('tab4')" :class="tabClass('tab4')">📝 4. Đánh giá tư duy</button>
+    </nav>
+
+    <main class="bg-white rounded-2xl p-4 md:p-6 shadow-sm border border-slate-100 min-h-[500px]">
+      <section v-show="currentTab==='tab1'" class="space-y-6 fade">
+        <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-r-lg">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-blue-800">Trò chơi: Kỷ nguyên Cách mạng Công nghiệp</h3>
+              <p class="text-sm text-blue-700 mt-1">Hãy kéo các phát minh hoặc công nghệ nền tảng của Vật lí vào đúng cuộc Cách mạng công nghiệp tương ứng.</p>
+            </div>
+            <button type="button" @click="resetDragGame" class="rounded-xl bg-white px-3 py-2 text-xs font-bold text-blue-700 border border-blue-200 hover:bg-blue-100">Làm lại</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div v-for="(box,id) in dropBoxes" :key="id" @dragover.prevent @drop="onDrop($event,id)"
+               class="border-2 border-dashed rounded-xl p-4 min-h-[170px] transition-colors"
+               :class="box.items.length?'border-indigo-300 bg-indigo-50/30':'border-slate-300 bg-slate-50'">
+            <h4 class="font-bold text-center text-sm tracking-wide uppercase text-slate-600 mb-3">{{ box.title }}</h4>
+            <div v-if="box.items.length===0" class="text-xs text-slate-400 italic text-center mt-8">Thả thẻ phù hợp vào đây</div>
+            <div v-for="item in box.items" :key="item.id" class="w-full p-3 bg-white border border-emerald-500 rounded-lg shadow-sm text-xs text-emerald-800 font-medium text-center mb-2">✅ {{ item.text }}</div>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-slate-700 mb-3">Danh sách thẻ phát minh cốt lõi:</h4>
+          <div class="flex flex-col gap-3">
+            <div v-if="dragItems.length===0" class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-center text-sm font-bold text-emerald-700">Hoàn thành phân loại tất cả thẻ. 🎉</div>
+            <div v-for="item in dragItems" :key="item.id" draggable="true" @dragstart="onDragStart($event,item)" @dragend="onDragEnd"
+                 class="p-4 bg-slate-100 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 rounded-xl cursor-grab active:cursor-grabbing shadow-sm text-sm transition-all flex items-center justify-between gap-4">
+              <span>💡 {{ item.text }}</span><span class="text-xs text-slate-400 font-mono whitespace-nowrap">[Kéo tôi]</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section v-show="currentTab==='tab2'" class="space-y-6 fade">
+        <h3 class="text-xl font-bold text-slate-900 border-b pb-2">Ảnh hưởng của Vật lí đối với sự phát triển Công nghệ & Cuộc sống</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="border border-emerald-100 bg-emerald-50/20 rounded-xl p-5 space-y-3">
+            <h4 class="text-emerald-700 font-bold">🚀 Mặt tích cực: Giải phóng sức lao động</h4>
+            <ul class="list-disc list-inside space-y-2 text-sm text-slate-600">
+              <li>Thay thế sức lực cơ bắp cồng kềnh bằng sức lực máy móc tự động hóa.</li>
+              <li>Động cơ điện giúp truyền tải năng lượng đi xa, linh hoạt và hiệu quả hơn so với nhiều hệ truyền động cơ khí cũ.</li>
+              <li>Công nghệ vi mạch bán dẫn nâng cao hiệu suất xử lí thông tin và điều khiển tự động.</li>
+              <li>Vật lí hiện đại góp phần tạo nền tảng cho robot thông minh và hệ thống điều khiển số hóa.</li>
+            </ul>
+          </div>
+          <div class="border border-rose-100 bg-rose-50/20 rounded-xl p-5 space-y-3">
+            <h4 class="text-rose-700 font-bold">⚠️ Mặt thách thức: Tác động tiêu cực đến môi trường</h4>
+            <ul class="list-disc list-inside space-y-2 text-sm text-slate-600">
+              <li>Sử dụng nhiên liệu hóa thạch không kiểm soát có thể gây ô nhiễm khí thải diện rộng.</li>
+              <li>Vận hành đập thủy điện không đúng quy trình có thể làm biến đổi dòng chảy và ảnh hưởng hệ sinh thái địa phương.</li>
+              <li>Rác thải điện tử từ thiết bị công nghệ có thể làm suy thoái nguồn đất và nước nếu xử lí không đúng cách.</li>
+              <li>Lạm dụng hoặc ứng dụng sai mục đích năng lượng nguyên tử có thể gây hậu quả nghiêm trọng.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-5">
+          <h4 class="font-bold text-slate-800 mb-2">Ghi chú sư phạm:</h4>
+          <p class="text-sm text-slate-600 leading-relaxed">Mọi bước ngoặt công nghệ lớn đều gắn với một hoặc nhiều phát minh Vật lí nền tảng. Khi Albert Einstein tìm ra hệ thức liên hệ khối lượng - năng lượng:</p>
+          <div class="my-4 text-center text-lg font-bold text-indigo-700">$$E=m\cdot c^2$$</div>
+          <p class="text-sm text-slate-600 leading-relaxed">Hệ thức này góp phần mở ra kỷ nguyên năng lượng hạt nhân, đồng thời đặt ra bài toán sử dụng tri thức khoa học có trách nhiệm để bảo vệ con người và môi trường sống.</p>
+        </div>
+      </section>
+
+      <section v-show="currentTab==='tab3'" class="space-y-6 fade">
+        <div class="bg-indigo-50 border-l-4 border-indigo-500 p-4 rounded-r-lg">
+          <h3 class="font-bold text-indigo-800">Mô hình toán lý: Tác động kép của tiến trình Công nghệ</h3>
+          <p class="text-sm text-indigo-700 mt-1">Nhấn Chạy để mô phỏng tự động theo thời gian thực, hoặc kéo thanh năm để khảo sát thủ công. Số liệu và đồ thị cập nhật liên tục bằng requestAnimationFrame.</p>
+        </div>
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="space-y-2">
+            <label class="text-sm font-bold text-slate-700 flex justify-between gap-4"><span>📅 Chọn năm khảo sát lịch sử:</span><span class="text-indigo-700 font-mono text-base">Năm {{ currentYear }}</span></label>
+            <input type="range" min="1750" max="2026" step="1" v-model.number="currentYear" @input="onSimulationInput" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+            <div class="flex justify-between text-xs text-slate-400 font-mono"><span>1750 (CMCN 1.0)</span><span>2026 (Kỷ nguyên số)</span></div>
+          </div>
+          <div class="space-y-2">
+            <label class="block text-sm font-bold text-slate-700">⚙️ Quy trình kỹ thuật & Mục đích sử dụng:</label>
+            <div class="flex flex-col gap-3 mt-2">
+              <label class="flex items-center justify-center p-3 rounded-xl border cursor-pointer transition-all text-center text-sm" :class="isCompliant?'bg-emerald-50 border-emerald-500 text-emerald-800 font-bold':'bg-white border-slate-200 text-slate-500'"><input type="radio" :value="true" v-model="isCompliant" @change="onSimulationInput" class="hidden">🟢 Tối ưu & Thân thiện môi trường</label>
+              <label class="flex items-center justify-center p-3 rounded-xl border cursor-pointer transition-all text-center text-sm" :class="!isCompliant?'bg-rose-50 border-rose-500 text-rose-800 font-bold':'bg-white border-slate-200 text-slate-500'"><input type="radio" :value="false" v-model="isCompliant" @change="onSimulationInput" class="hidden">🔴 Không đúng quy trình / Sai mục đích</label>
+            </div>
+          </div>
+          <div class="space-y-2">
+            <label class="text-sm font-bold text-slate-700 flex justify-between gap-4"><span>⏱️ Tốc độ mô phỏng:</span><span class="text-indigo-700 font-mono text-base">{{ yearsPerSecond }} năm/giây</span></label>
+            <input type="range" min="5" max="80" step="5" v-model.number="yearsPerSecond" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+            <div class="grid grid-cols-3 gap-2 pt-2">
+              <button type="button" @click="toggleSimulation" class="rounded-xl px-3 py-2 text-sm font-bold text-white shadow-sm transition-all" :class="isPlaying?'bg-amber-600 hover:bg-amber-700':'bg-emerald-600 hover:bg-emerald-700'">{{ isPlaying ? '⏸ Tạm dừng' : '▶ Chạy' }}</button>
+              <button type="button" @click="resetSimulation" class="rounded-xl bg-slate-700 px-3 py-2 text-sm font-bold text-white shadow-sm hover:bg-slate-800">↺ Reset</button>
+              <button type="button" @click="jumpToPresent" class="rounded-xl bg-indigo-600 px-3 py-2 text-sm font-bold text-white shadow-sm hover:bg-indigo-700">2026</button>
+            </div>
+            <p class="text-xs text-slate-500 leading-relaxed">Khi đang chạy, đồ thị và hai chỉ số cập nhật liên tục theo từng khung hình; kéo thanh năm sẽ tự tạm dừng để khảo sát thủ công.</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center"><span class="text-xs font-bold uppercase tracking-wider text-slate-400 block">Sức lao động được giải phóng</span><span class="text-3xl font-black text-emerald-600 mt-1 block">{{ laborIndexDisplay }}%</span></div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center"><span class="text-xs font-bold uppercase tracking-wider text-slate-400 block">Chỉ số ô nhiễm môi trường</span><span class="text-3xl font-black mt-1 block" :class="isCompliant?'text-blue-600':'text-rose-600'">{{ pollutionIndexDisplay }}%</span></div>
+        </div>
+        <div class="relative w-full h-[380px] bg-slate-50 rounded-xl p-2 border border-slate-100"><canvas id="simulationChart"></canvas></div>
+      </section>
+
+      <section v-show="currentTab==='tab4'" class="space-y-8 fade">
+        <div v-for="(q,qIdx) in quizData" :key="q.id" class="border border-slate-200 rounded-xl p-5 bg-slate-50/50 space-y-4">
+          <h4 class="font-bold text-slate-900 leading-snug">Câu {{ qIdx+1 }}: {{ q.question }}</h4>
+          <div class="grid grid-cols-1 gap-3">
+            <button v-for="(opt,oIdx) in q.options" :key="oIdx" type="button" @click="selectAnswer(qIdx,oIdx)" class="w-full text-left p-4 rounded-xl border bg-white transition-all flex justify-between items-center gap-3 group" :class="quizState[qIdx].selected===oIdx?'border-indigo-600 ring-2 ring-indigo-100':'border-slate-200 hover:border-slate-300'">
+              <span class="text-sm font-medium" :class="quizState[qIdx].selected===oIdx?'text-indigo-900 font-bold':'text-slate-700'"><span class="inline-block w-6 font-mono text-slate-400 group-hover:text-indigo-500">{{ String.fromCharCode(65+oIdx) }}.</span>{{ opt }}</span>
+              <span v-if="quizState[qIdx].selected===oIdx" class="text-lg">{{ oIdx===q.correct?'✅':'❌' }}</span>
+            </button>
+          </div>
+          <div v-if="quizState[qIdx].selected!==null" class="p-4 rounded-xl text-sm leading-relaxed border transition-all" :class="quizState[qIdx].selected===q.correct?'bg-emerald-50 border-emerald-200 text-emerald-800':'bg-rose-50 border-rose-200 text-rose-800'">
+            <div class="font-bold mb-1">{{ quizState[qIdx].selected===q.correct?'✨ Phân tích khoa học lý tưởng:':'🔍 Tháo gỡ điểm nghẽn tư duy:' }}</div>
+            <p>{{ q.feedbacks[quizState[qIdx].selected] }}</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const { createApp, nextTick } = Vue;
+    createApp({
+      data(){return{
+        currentTab:'tab1', currentYear:1750, isCompliant:true, yearsPerSecond:25, isPlaying:false, animationFrameId:null, lastFrameTime:null, laborIndexDisplay:0, pollutionIndexDisplay:0, isChartRendering:false, chartInstance:null, draggedItem:null,
+        initialDragItems:[
+          {id:1,text:'Các cải tiến máy hơi nước của James Watt trong thế kỉ XVIII dựa trên các nghiên cứu về Nhiệt học.',target:'cmcn1'},
+          {id:2,text:'Hiện tượng cảm ứng điện từ của Faraday (1831) khai sinh ra nguyên lí máy phát điện.',target:'cmcn2'},
+          {id:3,text:'Thành tựu về vật lí chất bán dẫn, bóng bán dẫn điện tử và cấu trúc vi mạch IC.',target:'cmcn3'},
+          {id:4,text:'Công nghệ lượng tử thế kỉ mới, trí tuệ nhân tạo (AI), hệ thống điều khiển thông minh.',target:'cmcn4'}
+        ],
+        dragItems:[], dropBoxes:{},
+        timelineAnchors:[
+          {year:1750,labor:0,pollution:0},{year:1800,labor:15,pollution:5},{year:1850,labor:30,pollution:20},{year:1900,labor:45,pollution:30},
+          {year:1950,labor:60,pollution:45},{year:1980,labor:75,pollution:55},{year:2000,labor:85,pollution:65},{year:2026,labor:98,pollution:75}
+        ],
+        quizData:[
+          {id:1,question:'Thành tựu nghiên cứu lý thuyết nào sau đây của Vật lí học đã mở đường trực tiếp cho cuộc Cách mạng công nghiệp lần thứ nhất với đặc trưng cơ bản là thay thế sức lực cơ bắp bằng máy móc?',options:['Các nghiên cứu chuyên sâu về Quang học và Cơ học lượng tử.','Phát hiện về hiện tượng cảm ứng điện từ của Faraday.','Các thành tựu nghiên cứu về Cơ học cổ điển và Nhiệt động lực học.','Thuyết tương đối rộng và công thức bảo toàn năng lượng hệ thống.'],correct:2,feedbacks:['Bạn đã chọn nhầm thời kì. Cơ học lượng tử là nền tảng của nhiều công nghệ hiện đại, không phải cơ sở trực tiếp của Cách mạng công nghiệp lần thứ nhất.','Bạn đang bị nhầm lẫn dòng lịch sử. Phát hiện cảm ứng điện từ là cơ sở quan trọng cho máy phát điện và động cơ điện, gắn rõ hơn với quá trình điện khí hóa sau này.','Chính xác. Máy hơi nước và quá trình cơ giới hóa phát triển dựa trên nền tảng Cơ học cổ điển và Nhiệt học/Nhiệt động lực học.','Thuyết tương đối thuộc giai đoạn Vật lí hiện đại, không phải nền tảng trực tiếp của Cách mạng công nghiệp lần thứ nhất.']},
+          {id:2,question:'Theo định hướng tư duy khoa học, ưu điểm vượt trội nào của động cơ điện đã khắc phục được hạn chế lớn của các động cơ hơi nước thế hệ cũ?',options:['Động cơ điện có thể tự sinh ra công mà không cần tiêu thụ năng lượng đầu vào.','Khả năng sử dụng điện năng linh hoạt, truyền tải năng lượng đi xa và cấu trúc gọn nhẹ hơn nhiều hệ máy hơi nước.','Động cơ điện sở hữu trí tuệ nhân tạo để tự điều khiển toàn bộ nhà xưởng sản xuất.','Động cơ điện triệt tiêu hoàn toàn lượng phát thải ô nhiễm tại mọi giai đoạn tạo ra điện năng.'],correct:1,feedbacks:['Sai với định luật bảo toàn năng lượng. Động cơ điện phải nhận điện năng đầu vào rồi chuyển hóa một phần thành cơ năng.','Phân tích đúng. Động cơ điện gọn hơn, điều khiển linh hoạt hơn và điện năng có thể được truyền tải đi xa thuận lợi hơn so với nhiều hệ truyền động cơ khí cũ.','Sai lệch thời kì lịch sử. Trí tuệ nhân tạo và hệ thống điều khiển thông minh là đặc trưng của công nghệ hiện đại, không phải bản chất của động cơ điện thời kì đầu.','Bẫy tư duy thực tế. Động cơ điện không xả khói tại nơi sử dụng, nhưng nguồn điện vẫn có thể tạo phát thải nếu được sản xuất từ nhiên liệu hóa thạch.']},
+          {id:3,question:'Khi phân tích mối quan hệ giữa công nghệ vật lí và môi trường sống, phát biểu nào sau đây thể hiện thế giới quan khách quan nhất?',options:['Mọi ứng dụng công nghệ vật lí đều tất yếu hủy hoại thiên nhiên một cách khách quan.','Công nghệ luôn mang lại lợi ích tuyệt đối, hiện tượng ô nhiễm chỉ là hệ quả tự nhiên.','Các tác động tiêu cực đến hệ sinh thái thường phát sinh khi con người vận hành sai quy trình kĩ thuật, quản lí kém hoặc dùng sai mục đích.','Các dạng năng lượng hiện đại như điện hạt nhân là an toàn tuyệt đối và không tiềm ẩn bất kì nguy cơ nào.'],correct:2,feedbacks:['Tư duy bi quan cực đoan. Công nghệ có thể cải thiện đời sống nếu được quản lí và sử dụng đúng cách.','Tư duy chủ quan. Lợi ích công nghệ cần đi kèm đánh giá tác động môi trường và trách nhiệm xã hội.','Biện chứng và khách quan. Công nghệ có thể đem lại lợi ích lớn, nhưng cũng có thể gây hại nếu vận hành sai quy trình, quản lí kém hoặc dùng sai mục đích.','Thiếu cảnh báo kĩ thuật. Năng lượng hạt nhân có lợi ích lớn nhưng đòi hỏi hệ thống an toàn nghiêm ngặt.']},
+          {id:4,question:'Sự xuất hiện của robot thông minh, dây chuyền lắp ráp ô tô tự động hóa toàn diện dựa trên nền tảng của Vật lí hiện đại mang lại giá trị cốt lõi gì cho người lao động?',options:['Làm tăng khối lượng công việc tay chân nặng nhọc của công nhân tại phân xưởng.','Giải phóng sức lao động cơ bắp, đồng thời hỗ trợ con người trong một phần lao động trí óc và quản lí hệ thống.','Thay thế hoàn toàn con người khiến chúng ta không cần nghiên cứu khoa học nữa.','Buộc người công nhân phải chuyển sang vận hành các máy móc thủ công thô sơ.'],correct:1,feedbacks:['Sai thực tế. Máy móc tự động được tạo ra để đảm nhận nhiều phần việc nặng nhọc, lặp lại hoặc nguy hiểm thay con người.','Nhận định đúng. Sự kết hợp giữa cảm biến, vi mạch, điều khiển tự động và thuật toán giúp con người giảm lao động nặng, đồng thời nâng cao vai trò giám sát và ra quyết định.','Sai mục đích giáo dục. Công nghệ càng tinh vi, con người càng cần học tập để làm chủ, kiểm soát và định hướng sử dụng có trách nhiệm.','Phát biểu đi ngược lại tiến trình phát triển và cơ giới hóa của văn minh nhân loại.']}
+        ],
+        quizState:[]
+      }},
+      created(){ this.resetDragGame(); this.quizState=this.quizData.map(()=>({selected:null})); },
+      mounted(){ window.addEventListener('mathjax-ready',this.triggerMathJax); this.calculateMetrics(); this.$nextTick(()=>{this.initChart(); this.updateChartData(); this.triggerMathJax();}); },
+      beforeUnmount(){ window.removeEventListener('mathjax-ready',this.triggerMathJax); this.stopSimulation(); if(this.chartInstance) this.chartInstance.destroy(); },
+      methods:{
+        tabClass(tabId){ const base='px-4 py-2 text-sm font-bold rounded-xl transition-all cursor-pointer'; return this.currentTab===tabId?`${base} bg-indigo-600 text-white shadow-sm`:`${base} bg-slate-100 text-slate-600 hover:bg-slate-200`; },
+        changeTab(tabId){ this.currentTab=tabId; if(tabId==='tab3') this.$nextTick(()=>{ if(!this.chartInstance) this.initChart(); this.refreshSimulation(); if(this.chartInstance) this.chartInstance.resize(); }); else this.stopSimulation(); this.triggerMathJax(); },
+        triggerMathJax(){ nextTick(()=>{ const root=document.getElementById('app'); if(window.MathJax&&typeof window.MathJax.typesetPromise==='function'&&root){ if(typeof window.MathJax.typesetClear==='function') window.MathJax.typesetClear([root]); window.MathJax.typesetPromise([root]).catch(err=>console.warn('MathJax Error:',err)); } }); },
+        resetDragGame(){ this.dragItems=this.initialDragItems.map(i=>({...i})); this.dropBoxes={cmcn1:{title:'CMCN 1.0 (TK XVIII - Cơ giới hóa)',items:[]},cmcn2:{title:'CMCN 2.0 (Cuối TK XIX - Điện năng)',items:[]},cmcn3:{title:'CMCN 3.0 (Thập niên 1970 - Tự động hóa)',items:[]},cmcn4:{title:'CMCN 4.0 (TK XXI - Hệ thống thông minh)',items:[]}}; this.draggedItem=null; },
+        onDragStart(e,item){ this.draggedItem=item; if(e.dataTransfer){ e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain',String(item.id)); } },
+        onDragEnd(){ this.draggedItem=null; },
+        onDrop(e,target){ if(!this.draggedItem) return; if(this.draggedItem.target===target){ this.dropBoxes[target].items.push({...this.draggedItem}); this.dragItems=this.dragItems.filter(i=>i.id!==this.draggedItem.id); } else alert('❌ Phát minh này không thuộc về kỷ nguyên cách mạng công nghiệp đó. Hãy phân tích kỹ đặc trưng kĩ thuật.'); this.draggedItem=null; },
+        getBaseMetrics(year){ const a=this.timelineAnchors; if(year<=a[0].year) return {labor:a[0].labor,pollution:a[0].pollution}; if(year>=a.at(-1).year) return {labor:a.at(-1).labor,pollution:a.at(-1).pollution}; const r=a.findIndex(p=>p.year>=year), left=a[r-1], right=a[r], t=(year-left.year)/(right.year-left.year); return {labor:left.labor+t*(right.labor-left.labor), pollution:left.pollution+t*(right.pollution-left.pollution)}; },
+        applyCompliance(p,year){ if(!this.isCompliant&&year>1800) return Math.min(100,p*1.4); if(this.isCompliant&&year>1950) return Math.max(15,p*0.5); return p; },
+        getMetricsAtYear(year){ const b=this.getBaseMetrics(year); return {labor:b.labor, pollution:this.applyCompliance(b.pollution,year)}; },
+        calculateMetrics(){ const m=this.getMetricsAtYear(this.currentYear); this.laborIndexDisplay=Math.round(m.labor); this.pollutionIndexDisplay=Math.round(m.pollution); },
+        refreshSimulation(){ this.calculateMetrics(); this.updateChartData(); },
+        onSimulationInput(){ this.stopSimulation(); this.scheduleSimulationUpdate(); },
+        scheduleSimulationUpdate(){ if(this.isChartRendering) return; this.isChartRendering=true; requestAnimationFrame(()=>{ this.refreshSimulation(); this.isChartRendering=false; }); },
+        toggleSimulation(){ this.isPlaying ? this.stopSimulation() : this.startSimulation(); },
+        startSimulation(){ if(this.isPlaying) return; if(this.currentYear>=2026) this.currentYear=1750; this.isPlaying=true; this.lastFrameTime=null; this.animationFrameId=requestAnimationFrame(this.animateSimulation); },
+        stopSimulation(){ this.isPlaying=false; this.lastFrameTime=null; if(this.animationFrameId!==null){ cancelAnimationFrame(this.animationFrameId); this.animationFrameId=null; } },
+        resetSimulation(){ this.stopSimulation(); this.currentYear=1750; this.refreshSimulation(); },
+        jumpToPresent(){ this.stopSimulation(); this.currentYear=2026; this.refreshSimulation(); },
+        animateSimulation(timestamp){ if(!this.isPlaying) return; if(this.lastFrameTime===null) this.lastFrameTime=timestamp; const deltaSeconds=(timestamp-this.lastFrameTime)/1000; this.lastFrameTime=timestamp; this.currentYear=Math.min(2026, +(this.currentYear + deltaSeconds*this.yearsPerSecond).toFixed(2)); this.refreshSimulation(); if(this.currentYear>=2026){ this.stopSimulation(); return; } this.animationFrameId=requestAnimationFrame(this.animateSimulation); },
+        getDynamicSeries(){ const years=this.timelineAnchors.map(p=>p.year).filter(y=>y<=this.currentYear); if(!years.some(y=>Math.abs(y-this.currentYear)<0.001)) years.push(this.currentYear); years.sort((a,b)=>a-b); const laborData=years.map(y=>({x:y,y:+this.getMetricsAtYear(y).labor.toFixed(2)})); const pollutionData=years.map(y=>({x:y,y:+this.getMetricsAtYear(y).pollution.toFixed(2)})); const cur=this.getMetricsAtYear(this.currentYear); return {laborData,pollutionData,currentLaborPoint:[{x:this.currentYear,y:+cur.labor.toFixed(2)}],currentPollutionPoint:[{x:this.currentYear,y:+cur.pollution.toFixed(2)}]}; },
+        initChart(){ const canvas=document.getElementById('simulationChart'); if(!canvas||typeof Chart==='undefined') return; const ctx=canvas.getContext('2d'), s=this.getDynamicSeries(); this.chartInstance=new Chart(ctx,{type:'line',data:{datasets:[{label:'Giải phóng cơ bắp (%)',data:s.laborData,parsing:false,borderColor:'#10b981',backgroundColor:'transparent',yAxisID:'y1',tension:.2,borderWidth:3,pointRadius:3},{label:'Chỉ số ô nhiễm (%)',data:s.pollutionData,parsing:false,borderColor:this.isCompliant?'#3b82f6':'#f43f5e',backgroundColor:'transparent',yAxisID:'y2',tension:.2,borderWidth:3,pointRadius:3},{label:'Năm hiện tại - lao động',data:s.currentLaborPoint,parsing:false,borderColor:'#065f46',backgroundColor:'#10b981',yAxisID:'y1',showLine:false,pointRadius:7,pointHoverRadius:9},{label:'Năm hiện tại - ô nhiễm',data:s.currentPollutionPoint,parsing:false,borderColor:this.isCompliant?'#1d4ed8':'#be123c',backgroundColor:this.isCompliant?'#3b82f6':'#f43f5e',yAxisID:'y2',showLine:false,pointRadius:7,pointHoverRadius:9}]},options:{responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:'nearest',intersect:false},scales:{x:{type:'linear',min:1750,max:2026,ticks:{stepSize:50,callback:v=>String(Math.round(v))},title:{display:true,text:'Năm lịch sử'},grid:{display:false}},y1:{type:'linear',position:'left',min:0,max:100,title:{display:true,text:'Sức lao động được giải phóng (%)',color:'#10b981'}},y2:{type:'linear',position:'right',min:0,max:100,title:{display:true,text:'Ô nhiễm môi trường (%)',color:this.isCompliant?'#3b82f6':'#f43f5e'},grid:{drawOnChartArea:false}}},plugins:{legend:{labels:{usePointStyle:true}},tooltip:{callbacks:{title:items=>items.length?`Năm ${Math.round(items[0].parsed.x)}`:'',label:ctx=>`${ctx.dataset.label}: ${Number(ctx.parsed.y).toFixed(1)}%`}}}}}); },
+        updateChartData(){ if(!this.chartInstance) return; const s=this.getDynamicSeries(), color=this.isCompliant?'#3b82f6':'#f43f5e', border=this.isCompliant?'#1d4ed8':'#be123c'; this.chartInstance.data.datasets[0].data=s.laborData; this.chartInstance.data.datasets[1].data=s.pollutionData; this.chartInstance.data.datasets[2].data=s.currentLaborPoint; this.chartInstance.data.datasets[3].data=s.currentPollutionPoint; this.chartInstance.data.datasets[1].borderColor=color; this.chartInstance.data.datasets[3].borderColor=border; this.chartInstance.data.datasets[3].backgroundColor=color; this.chartInstance.options.scales.y2.title.color=color; this.chartInstance.update('none'); },
+        selectAnswer(qIdx,oIdx){ this.quizState[qIdx].selected=oIdx; this.triggerMathJax(); }
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
